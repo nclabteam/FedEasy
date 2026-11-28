@@ -1,0 +1,76 @@
+---
+# config
+
+common:
+  data_type : iid # data_type = data distribution one among ['iid','dirichlet_niid']
+  dataset : cifar10 # data_set = data set used  one among ['cifar10', 'cifar100', 'mnist', 'fashion_mnist', 'sasha/dog-food', 'zh-plus/tiny-imagenet', 'Mike0307/MNIST-M', 'flwrlabs/usps']
+  dirichlet_alpha : 0.3 #dirichlet concentration parameter (only used if data_type is dirchlet-niid)
+  target_acc : 0.95
+  model : FedAVGCNN # one among [ ConvNet, Net, CifarNet, SimpleCNN, KerasExpCNN, MNISTCNN, SimpleDNN, FMCNNModel,FedAVGCNN,Resnet18, Resnet34,ResNet18Pretrained, ResNet34Pretrained,ResNet18Small, ResNet20Small,MobileNetV2,EfficientNetB0,LSTMModel]
+  optimizer : sgd # one among [sgd,adam]
+  sgd_momentum : 0.9
+  seed : 14  # paper runs: 14, 72, 110
+  multi_node : False
+  save_log : True
+  out_dir : out # base directory for all outputs
+
+server:
+  num_rounds : 200 # paper: 300 for FMNIST and Tiny-ImageNet, 200 for CIFAR-10/100
+  address : 127.0.0.1
+  fraction_fit : 0.1 # paper: 0.1, 0.15, 0.2, 0.3
+  min_fit_clients: 4
+  num_clients : 100  # total number of clients participating in training
+  fraction_evaluate : 0.0 # 0 = skip federated evaluation (results use centralized test accuracy); paper repo: 0.1
+  strategy : FedCSGA  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA]
+
+client:
+  loss: CrossEntropyLoss # [CrossEntropyLoss, FocalLoss]
+  epochs : 30
+  batch_size : 64
+  test_batch_size : 256 # evaluation only, larger = faster
+  lr: 0.01 #  [0.0001,0.001,0.005,0.01,0.1,0.2]
+  val_percent : 0.15 #percentage of local data used for client validation
+  save_train_res : True
+  total_cpus : 20 # no. of CPU cores that are assigned for all simulation (machine has 20)
+  total_gpus : 4 # no. of GPU's assigned for whole simulation
+  gpu : True  # True or False, Use GPU for training or not.
+  num_cpus : 1  # no. of CPU cores per actor -> 20 parallel actors
+  num_gpus : 0.2 #  GPU share per actor -> 5 actors per GPU x 4 GPUs = 20 actors
+  # System heterogeneity (used by ALL strategies): every round each client is randomly assigned one tier
+  # (deterministic per seed/round/client); its epochs/batch_size/lr override epochs/batch_size/lr above.
+  # tau is the simulated time of one local update (FedCSGA: Res_sys = 1 / tau).
+  # Paper learning rates: CNN 0.001 / 0.01, ResNet-18 (Tiny-ImageNet) 0.00001 / 0.0001.
+  tiers :
+    - {epochs: 1, batch_size: 8, lr: 0.001, tau: 3.0}
+    - {epochs: 3, batch_size: 32, lr: 0.01, tau: 1.0}
+
+fedlaw_config:
+  server_funct : 'exp' #['exp' or 'quad'] #currently exp only is implemented
+  server_optimizer : 'adam'
+  server_valid_ratio : 0.02 #percentage of data used for server side retraining
+  server_epochs : 10
+
+fedprox:
+  proximal_mu : 0.5 # paper grid: 0.1, 0.5, 1.0
+
+powd_config:
+  candidate_client_set: 15 # the d parameter, m <= d <= K (paper grid: 15, 20, 25, 35)
+
+fedtvd:
+  balance_lambda : 0.5 # Weight for balancing label quality vs. dataset size (lambda in paper)
+
+fedcsga:
+  population_size : 30 # P: number of chromosomes (client subsets) per generation
+  generations : 30 # G: number of GA generations per round
+  parent_frac : 0.5 # rho_p: fraction of the population kept as parents (elitism)
+  offspring_frac : 0.5 # rho_c: fraction of the population produced as children (rho_p + rho_c = 1)
+  tournament_size : 3
+  gamma : 0.03 # decay of the history-aware weight W(c) = exp(-gamma * f_c)
+  lambda_stat : 0.5 # lambda_r: weight of the statistical resource |D_c| * L_c
+  lambda_sys : 0.5 # lambda_s: weight of the system resource 1 / tau_c
+  fitness : full # [full, resource, history] (ablation study)
+  loss_init : 20.0 # previous loss assumed for clients that have not trained yet
+  # Robustness experiments (0 = disabled)
+  privacy_noise_scale : 0.0 # beta: Laplace noise on the statistical metrics
+  system_variance : 0.0 # p: uniform multiplicative noise (+/- p) on the system metric
+  stale_prob : 0.0 # probability the server uses a client's last reported metrics

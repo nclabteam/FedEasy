@@ -78,7 +78,7 @@ Here, the worker node will use 16 CPUs and 1 GPU (if available).
 
 ### Step 3: Enable Multi-Node Mode in Configuration
 
-On all nodes, including the head node, update the `config.yaml` file by setting the `multi_node` variable to `True` under the `common` block.
+On all nodes, including the head node, update the config file you run with (default `configs/base.yaml`) by setting the `multi_node` variable to `True` under the `common` block.
 
 ---
 

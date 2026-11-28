@@ -20,6 +20,7 @@ class FedAvgClient(BaseClient):
         return " FedAvg client"
 
     def fit(self, parameters, config):
+        config = self.apply_tier(config)
         self.set_parameters(parameters)
 
         batch, epochs, learning_rate = (

@@ -6,6 +6,7 @@ from mak.clients.fednova_client import FedNovaClient
 from mak.clients.fedprox_client import FedProxClient
 from mak.clients.scaffold_client import ScaffoldClient
 from mak.clients.fedtvd_client import FedTVDClient
+from mak.clients.fedcsga_client import FedCSGAClient
 
 
 def get_client_fn(
@@ -46,5 +47,7 @@ def get_client_class(strategy: str):
         return FedNovaClient
     elif strategy == "fedtvd":
         return FedTVDClient
+    elif strategy == "fedcsga":
+        return FedCSGAClient
     else:
         return FedAvgClient

@@ -30,6 +30,7 @@ class ScaffoldClient(BaseClient):
     
 
     def fit(self, parameters, config: Dict[str, Scalar]):
+        config = self.apply_tier(config)
         batch_size, epochs, learning_rate = (
             config["batch_size"],
             config["epochs"],

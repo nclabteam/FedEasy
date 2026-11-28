@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # CONFIG_FILE="./examples/sample_configs/benchmark.yaml"
-CONFIG_FILE="./config.yaml"
+CONFIG_FILE="./configs/base.yaml"
 
 # Define the list of algorithms
 algorithms=(FedTVD FedAvg)

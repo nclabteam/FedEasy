@@ -1,6 +1,5 @@
 # Config
-<!-- # Description about  [`config.yaml`](/config.yaml) file -->
-The `config.yaml` file is the configuration file used to train a Federated Learning model with this framework.
+Configuration files live in the `configs/` directory. `configs/base.yaml` is the default (used when `main.py` is run without `--config`); `configs/fedcsga.yaml` holds the main setting of the FedCSGA paper. Each config file is a complete configuration used to train a Federated Learning model with this framework.
 
 It is divided into three sections: `common`, `server`, and `client`.
 
@@ -14,6 +13,8 @@ The `common` section contains the common configurations used in this framework.
 - `model` : This field specifies the model architecture used in the training process. Currently implemented models are [ `Net`, `CifarNet`, `SimpleCNN`, `KerasExpCNN`, `MNISTCNN`, `SimpleDNN`, `FMCNNModel`,`FedAVGCNN`,`Resnet18`, `Resnet34`,`ResNet18Pretrained`, `ResNet34Pretrained`,`ResNet18Small`, `ResNet20Small`,`MobileNetV2`,`EfficientNetB0`,`LSTMModel`]. Detailed explination can be found [here](./models.md).
 - `optimizer` : This field specifies the optimizer used in the training process. It could be either `sgd` or `adam`.
 - `seed` : This field fixes the seed for reproducibility.
+
+- `out_dir` : Base directory for all outputs (default `out`). Outputs are saved to `<out_dir>/<date>/<strategy>/<data_type>/<run>/`.
 
 ### Server Section
 The `server` section contains the configurations for the server that coordinates the Federated Learning process.
@@ -43,7 +44,28 @@ The `client` section contains the configurations for the clients participating i
 
   For more details on simulation mode, please refer to [Flower's simulation guide](https://flower.dev/docs/framework/how-to-run-simulations.html) and [Ray's scheduling documentation](https://docs.ray.io/en/latest/ray-core/scheduling/resources.html).
 
-### Sample Config.yaml
+### Strategy-specific Sections
+- `fedlaw_config`, `fedprox`, `powd_config`, `fedtvd`: hyper-parameters of the respective strategies.
+- `fedcsga`: hyper-parameters of FedCSGA client selection.
+  - `population_size`, `generations`: GA population size P and number of generations G per round.
+  - `parent_frac`, `offspring_frac`: fraction of the population kept as parents (elitism) and produced as children (should sum to 1).
+  - `tournament_size`: tournament size for parent selection.
+  - `gamma`: decay of the history-aware weight `exp(-gamma * f_c)`, where `f_c` is how often client `c` was selected.
+  - `lambda_stat`, `lambda_sys`: weights of the statistical (`|D_c| * L_c`) and system (`1 / tau_c`) resource terms.
+  - `fitness`: `full`, `resource` or `history` (ablation study).
+  - `loss_init`: loss assumed for clients that have not trained yet.
+  - `privacy_noise_scale`, `system_variance`, `stale_prob`: robustness experiments (0 disables them).
+
+### System Heterogeneity (`client.tiers`)
+Optional. If `client.tiers` is set, every round each client is randomly assigned one tier (deterministic per seed / round / client), and that tier's `epochs` / `batch_size` / `lr` override the values in the `client` section. This applies to **all** strategies, so baselines and FedCSGA train under the same system heterogeneity. `tau` is the simulated time of one local update and is used by FedCSGA (`Res_sys = 1 / tau`). Example (FedCSGA paper setting, see `configs/fedcsga.yaml`):
+```yaml
+client:
+  tiers :
+    - {epochs: 1, batch_size: 8, lr: 0.001, tau: 3.0}
+    - {epochs: 3, batch_size: 32, lr: 0.01, tau: 1.0}
+```
+
+### Sample config file (configs/base.yaml)
 
 
 ```
@@ -69,7 +91,7 @@ server:
   min_fit_clients: 2
   num_clients : 20  # total number of clients participating in training
   fraction_evaluate : 0.2
-  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg,PowD,Scaffold,FedNova]
+  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA]
 
 client:
   epochs : 3
