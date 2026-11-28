@@ -10,4 +10,4 @@ This page describes the strategies (Federated Optimization & Aggregation Algorit
 8. `PowD` : Power Of Choice Client Selection Algorithm. Towards Understanding Biased Client Selection in Federated Learning (AISTATS-2022) [[Paper](https://proceedings.mlr.press/v151/jee-cho22a.html)].
 9. `Scaffold` : SCAFFOLD: Stochastic Controlled Averaging for Federated Learning (ICML-2020) [[Paper](https://proceedings.mlr.press/v119/karimireddy20a.html)].
 10. `FedNova` : Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization (NeurIPS-2020) [[Paper](https://proceedings.neurips.cc/paper/2020/hash/564127c03caab942e503ee6f810f54fd-Abstract.html)].
-11. `FedCSGA` : Evolutionary Client Selection with Joint Statistical and System Heterogeneity in Federated Learning (Journal of Systems Architecture, 2026) [[Code](https://github.com/nclabteam/FedCSGA)].
+11. `FedCSGA` : Evolutionary Client Selection with Joint Statistical and System Heterogeneity in Federated Learning (Journal of Systems Architecture, 2026) [[Org Code](https://github.com/nclabteam/FedCSGA)] [[Paper](https://doi.org/10.1016/j.sysarc.2026.103813)].
