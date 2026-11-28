@@ -68,54 +68,19 @@ def get_device_and_resources(config_sim):
 
 def gen_dir_outfile_server(config):
     # generates the basic directory structure for out data and the header for file
-    today = date.today()
-    BASE_DIR = "out"
-    if not os.path.exists(BASE_DIR):
-        os.mkdir(BASE_DIR)
+    BASE_DIR = config["common"].get("out_dir") or "out"
+    exp_folder = str(date.today())
 
-    # create a date wise folder
-    if not os.path.exists(os.path.join(BASE_DIR, str(today))):
-        os.mkdir(os.path.join(BASE_DIR, str(today)))
-
-    # create saperate folder based on strategy
-    if not os.path.exists(
-        os.path.join(BASE_DIR, str(today), config["server"]["strategy"])
-    ):
-        os.mkdir(os.path.join(BASE_DIR, str(today), config["server"]["strategy"]))
-
-    # create saperate folder based on data distribution type
-    if not os.path.exists(
-        os.path.join(
-            BASE_DIR,
-            str(today),
-            config["server"]["strategy"],
-            config["common"]["data_type"],
-        )
-    ):
-        os.mkdir(
-            os.path.join(
-                BASE_DIR,
-                str(today),
-                config["server"]["strategy"],
-                config["common"]["data_type"],
-            )
-        )
-
-    dirs = os.listdir(
-        os.path.join(
-            BASE_DIR,
-            str(today),
-            config["server"]["strategy"],
-            config["common"]["data_type"],
-        )
-    )
-    final_dir_path = os.path.join(
+    # <out_dir>/<date>/<strategy>/<data_type>/<run index>
+    run_parent = os.path.join(
         BASE_DIR,
-        str(today),
+        exp_folder,
         config["server"]["strategy"],
         config["common"]["data_type"],
-        str(len(dirs)),
     )
+    os.makedirs(run_parent, exist_ok=True)
+    dirs = os.listdir(run_parent)
+    final_dir_path = os.path.join(run_parent, str(len(dirs)))
 
     if not os.path.exists(final_dir_path):
         os.mkdir(final_dir_path)
@@ -382,6 +347,10 @@ def get_strategy(
         "FedTVD": {
             "balance_lambda": config["fedtvd"]["balance_lambda"],
         },
+        "FedCSGA": {
+            "config": config,
+            "out_dir": os.path.dirname(out_file_path),
+        },
     }
 
     return getattr(__import__("mak.strategies", fromlist=[STRATEGY]), STRATEGY)(
@@ -467,13 +436,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--config",
         type=str,
-        default="./config.yaml",
-        help="path to the config.yaml file.",
+        default="./configs/base.yaml",
+        help="path to the config file (default: configs/base.yaml).",
     )
     parser.add_argument("--strategy", type=str, help="FL Strategy/algorithm")
     parser.add_argument("--seed", type=int, help="Seed for randomness")
     parser.add_argument(
         "--noise", type=float, default=None, help="add dp noise to data or not"
+    )
+    parser.add_argument(
+        "--out_dir",
+        type=str,
+        default=None,
+        help="base directory for the outputs (default: common.out_dir in the config, else ./out)",
     )
     parser.add_argument(
         "--dirichlet_alpha",

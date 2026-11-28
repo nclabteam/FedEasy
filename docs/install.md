@@ -45,14 +45,14 @@ This will create a virtual environment named `venv-fedeasy` based on the `enviro
  conda deactivate
  conda activate venv-fedeasy
 ```
-8. You can change the configuration as per your needs in the `config.yaml` file.
+8. Configuration files live in the `configs/` directory. `configs/base.yaml` is the default configuration; change it as per your needs, or add a new file next to it (e.g. `configs/fedcsga.yaml`, which holds the main setting of the FedCSGA paper).
 
 9. To scale clients to a few hundred, we can run Flower in simulation mode on a single machine like this:
 ```bash
-python main.py
+python main.py                                  # uses configs/base.yaml
     or
-python main.py --config /path/to/config.yaml
+python main.py --config configs/fedcsga.yaml    # any other config file
 ```
-  This script reads the configuration from the `config.yaml` file and starts the simulation.
+  This script reads the configuration from the given config file (default `configs/base.yaml`) and starts the simulation.
 
   The outputs will be saved in the `out` directory.
