@@ -12,6 +12,7 @@ common:
   seed : 0  #123 456 8911
   multi_node : False
   save_log : True
+  out_dir : out # base directory for all outputs
 
 server:
   num_rounds : 11
@@ -20,7 +21,7 @@ server:
   min_fit_clients: 2
   num_clients : 20  # total number of clients participating in training
   fraction_evaluate : 0.0
-  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW]
+  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA]
 
 client:
   loss: CrossEntropyLoss # [CrossEntropyLoss, FocalLoss]
@@ -35,6 +36,11 @@ client:
   gpu : True  # True or False, Use GPU for training or not.
   num_cpus : 2  # no. of CPU cores that are assigned for each actor
   num_gpus : 0.1 #  no. of GPU that are assigned for each actor (it can be fraction value as well)
+  # Optional system heterogeneity (used by ALL strategies): every round each client is randomly assigned
+  # one tier whose epochs/batch_size/lr override the values above; tau is used by FedCSGA (Res_sys = 1 / tau).
+  # tiers :
+  #   - {epochs: 1, batch_size: 8, lr: 0.001, tau: 3.0}
+  #   - {epochs: 3, batch_size: 32, lr: 0.01, tau: 1.0}
 
 fedlaw_config:
   server_funct : 'exp' #['exp' or 'quad'] #currently exp only is implemented
@@ -51,3 +57,18 @@ powd_config:
 fedtvd:
   balance_lambda : 0.5 # Weight for balancing label quality vs. dataset size (lambda in paper)
 
+fedcsga:
+  population_size : 30 # P: number of chromosomes (client subsets) per generation
+  generations : 30 # G: number of GA generations per round
+  parent_frac : 0.5 # rho_p: fraction of the population kept as parents (elitism)
+  offspring_frac : 0.5 # rho_c: fraction of the population produced as children (rho_p + rho_c = 1)
+  tournament_size : 3
+  gamma : 0.03 # decay of the history-aware weight W(c) = exp(-gamma * f_c)
+  lambda_stat : 0.5 # lambda_r: weight of the statistical resource |D_c| * L_c
+  lambda_sys : 0.5 # lambda_s: weight of the system resource 1 / tau_c
+  fitness : full # [full, resource, history] (ablation study)
+  loss_init : 20.0 # previous loss assumed for clients that have not trained yet
+  # Robustness experiments (0 = disabled)
+  privacy_noise_scale : 0.0 # beta: Laplace noise on the statistical metrics
+  system_variance : 0.0 # p: uniform multiplicative noise (+/- p) on the system metric
+  stale_prob : 0.0 # probability the server uses a client's last reported metrics

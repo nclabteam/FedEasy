@@ -1,4 +1,5 @@
 import os
+import random
 
 import flwr as fl
 from torch.utils.data import DataLoader
@@ -34,6 +35,31 @@ class BaseClient(fl.client.NumPyClient):
     def __repr__(self) -> str:
         return " Flwr base client"
 
+    def get_tier(self, server_round):
+        """Resource tier of this client in ``server_round``, or None when ``client.tiers`` is not set.
+
+        System heterogeneity: every round each client is randomly assigned one tier from
+        ``client.tiers``. The draw is deterministic per (seed, round, client), so ``get_properties``
+        and ``fit`` agree on it and every strategy sees the same tiers for a given seed.
+        """
+        tiers = self.config_sim["client"].get("tiers")
+        if not tiers:
+            return None
+        seed = self.config_sim["common"]["seed"]
+        return random.Random(f"{seed}-{server_round}-{self.client_id}").choice(tiers)
+
+    def apply_tier(self, config):
+        """Override epochs / batch_size / lr of the fit config with this round's tier (if tiers are set)."""
+        tier = self.get_tier(config.get("round", 0))
+        if tier is None:
+            return config
+        return {
+            **config,
+            "epochs": int(tier["epochs"]),
+            "batch_size": int(tier["batch_size"]),
+            "lr": float(tier["lr"]),
+        }
+
     def get_parameters(self, config):
         return [val.cpu().numpy() for _, val in self.model.state_dict().items()]
 
@@ -41,6 +67,7 @@ class BaseClient(fl.client.NumPyClient):
         set_params(self.model, parameters)
 
     def fit(self, parameters, config):
+        config = self.apply_tier(config)
         self.set_parameters(parameters)
 
         batch, epochs, learning_rate = (

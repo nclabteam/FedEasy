@@ -57,21 +57,21 @@ This will create a virtual environment named `venv-fedeasy` based on the `enviro
  conda deactivate
  conda activate venv-fedeasy
 ```
-8. You can change the configuration as per your needs in the `config.yaml` file.
+8. Configuration files live in the `configs/` directory. `configs/base.yaml` is the default configuration; change it as per your needs, or add a new file next to it (e.g. `configs/fedcsga.yaml`, which holds the main setting of the FedCSGA paper).
 
 9. To scale clients to a few hundred, we can run Flower in simulation mode on a single machine like this:
 ```bash
-python main.py
+python main.py                                  # uses configs/base.yaml
     or
-python main.py --config /path/to/config.yaml
+python main.py --config configs/fedcsga.yaml    # any other config file
 ```
-  This script reads the configuration from the `config.yaml` file and starts the simulation.
+  This script reads the configuration from the given config file (default `configs/base.yaml`) and starts the simulation.
 
   The outputs will be saved in the `out` directory.
 
 
-## 🔧 Description about  [`config.yaml`](/config.yaml) file
-The `config.yaml` file is the configuration file used to train a Federated Learning model with this framework.
+## 🔧 Description about the config files ([`configs/base.yaml`](./configs/base.yaml))
+Each file in the `configs/` directory (e.g. `configs/base.yaml`) is the configuration file used to train a Federated Learning model with this framework.
 
 It is divided into three sections: `common`, `server`, and `client`.
 
@@ -96,7 +96,7 @@ The `server` section contains the configurations for the server that coordinates
 - `min_fit_clients` : This field specifies the minimum number of participating clients required for training in each round.
 - `fraction_evaluate` : This field specifies the fraction of participating clients used for evaluation in each round.
 - `min_avalaible_clients` : This field specifies the minimum number of clients that should be available for the training process.
-- `strategy` : This field specifies the strategy used for Federated Learning. Currently supported strategies are [`FedLaw`, `FedProx`, `FedAvgM`, `FedOpt`, `FedAdam`, `FedMedian`, `FedAvg`]. Detailed explanation can be found [here](./docs/strategies.md).
+- `strategy` : This field specifies the strategy used for Federated Learning. Currently supported strategies are [`FedLaw`, `FedProx`, `FedAvgM`, `FedOpt`, `FedAdam`, `FedMedian`, `FedAvg`, `PowD`, `Scaffold`, `FedNova`, `FedTVD`, `FedLBW`, `FedCSGA`]. Detailed explanation can be found [here](./docs/strategies.md).
 
 ### Client Section
 The `client` section contains the configurations for the clients participating in the Federated Learning process.
