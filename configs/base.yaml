@@ -21,7 +21,7 @@ server:
   min_fit_clients: 2
   num_clients : 20  # total number of clients participating in training
   fraction_evaluate : 0.0
-  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA]
+  strategy : FedAvg  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA, FedMeanStd]
 
 client:
   loss: CrossEntropyLoss # [CrossEntropyLoss, FocalLoss]
@@ -56,6 +56,10 @@ powd_config:
 
 fedtvd:
   balance_lambda : 0.5 # Weight for balancing label quality vs. dataset size (lambda in paper)
+
+fedmeanstd:
+  lambda : 5.0 # paper: best of 3-6 (FMNIST); keep client c if |w^c - mu| <= lambda * sigma; no effect if lambda >= sqrt(clients per round - 1)
+  criterion : paper # [paper, original, distance] paper: every parameter in range (Algorithm 1), original: reference-code behaviour, distance: ||w^c - mu|| <= lambda * sigma
 
 fedcsga:
   population_size : 30 # P: number of chromosomes (client subsets) per generation

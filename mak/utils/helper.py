@@ -351,6 +351,11 @@ def get_strategy(
             "config": config,
             "out_dir": os.path.dirname(out_file_path),
         },
+        "FedMeanStd": {
+            "std_lambda": config.get("fedmeanstd", {}).get("lambda", 5.0),
+            "criterion": config.get("fedmeanstd", {}).get("criterion", "paper"),
+            "out_dir": os.path.dirname(out_file_path),
+        },
     }
 
     return getattr(__import__("mak.strategies", fromlist=[STRATEGY]), STRATEGY)(
