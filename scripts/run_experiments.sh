@@ -8,13 +8,13 @@
 # Logs:    <OUT_DIR>/<date>/logs/<strategy>_seed<seed>.log
 
 # ----------------------------- settings -----------------------------
-CONFIG_FILE="${CONFIG_FILE:-./configs/fedcsga.yaml}"   # same config for all runs so results are comparable
-OUT_DIR="${OUT_DIR:-./out}"                            # base output dir (overrides common.out_dir)
+CONFIG_FILE="${CONFIG_FILE:-./configs/fedmeanstd.yaml}"   # same config for all runs so results are comparable
+OUT_DIR="${OUT_DIR:-./out/fedmeanstd-test}"                            # base output dir (overrides common.out_dir)
 PYTHON="${PYTHON:-python}"                             # e.g. /data/MAK/envs/venv-fedeasy/bin/python
 
 # Names must match the class names in mak/strategies (case-sensitive):
-# FedAvg FedProx FedAvgM FedOpt FedAdam FedMedian FedLaw PowD Scaffold FedNova FedTVD FedLBW FedCSGA
-strategies=(FedAvg FedCSGA)
+# FedAvg FedProx FedAvgM FedOpt FedAdam FedMedian FedLaw PowD Scaffold FedNova FedTVD FedLBW FedCSGA FedMeanStd
+strategies=(FedAvg FedMeanStd)
 seeds=(14 72 110)
 # --------------------------------------------------------------------
 

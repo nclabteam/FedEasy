@@ -21,7 +21,7 @@ server:
   min_fit_clients: 4
   num_clients : 100  # total number of clients participating in training
   fraction_evaluate : 0.0 # 0 = skip federated evaluation (results use centralized test accuracy); paper repo: 0.1
-  strategy : FedCSGA  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA]
+  strategy : FedCSGA  #[FedLaw, FedProx, FedAvgM, FedOpt, FedAdam, FedMedian, FedAvg, PowD, Scaffold, FedNova, FedTVD, FedLBW, FedCSGA, FedMeanStd]
 
 client:
   loss: CrossEntropyLoss # [CrossEntropyLoss, FocalLoss]

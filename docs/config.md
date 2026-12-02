@@ -1,5 +1,5 @@
 # Config
-Configuration files live in the `configs/` directory. `configs/base.yaml` is the default (used when `main.py` is run without `--config`); `configs/fedcsga.yaml` holds the main setting of the FedCSGA paper. Each config file is a complete configuration used to train a Federated Learning model with this framework.
+Configuration files live in the `configs/` directory. `configs/base.yaml` is the default (used when `main.py` is run without `--config`); `configs/fedcsga.yaml` holds the main setting of the FedCSGA paper and `configs/fedmeanstd.yaml` a FedMeanStd vs. FedAvg setting (CIFAR-10, Dirichlet non-IID, 50 clients per round). Each config file is a complete configuration used to train a Federated Learning model with this framework.
 
 It is divided into three sections: `common`, `server`, and `client`.
 
@@ -26,7 +26,7 @@ The `server` section contains the configurations for the server that coordinates
 - `min_fit_clients` : This field specifies the minimum number of participating clients required for training in each round.
 - `fraction_evaluate` : This field specifies the fraction of participating clients used for evaluation in each round.
 - `min_avalaible_clients` : This field specifies the minimum number of clients that should be available for the training process.
-- `strategy` : This field specifies the strategy used for Federated Learning. Currently supported strategies are [`FedLaw`, `FedProx`, `FedAvgM`, `FedOpt`, `FedAdam`, `FedMedian`, `FedAvg`, `PowD`, `Scaffold`, `FedNova`, `FedTVD`, `FedLBW`, `FedCSGA`]. Detailed explanation can be found [here](./strategies.md).
+- `strategy` : This field specifies the strategy used for Federated Learning. Currently supported strategies are [`FedLaw`, `FedProx`, `FedAvgM`, `FedOpt`, `FedAdam`, `FedMedian`, `FedAvg`, `PowD`, `Scaffold`, `FedNova`, `FedTVD`, `FedLBW`, `FedCSGA`, `FedMeanStd`]. Detailed explanation can be found [here](./strategies.md).
 
 ### Client Section
 The `client` section contains the configurations for the clients participating in the Federated Learning process.
@@ -55,6 +55,10 @@ The `client` section contains the configurations for the clients participating i
   - `fitness`: `full`, `resource` or `history` (ablation study).
   - `loss_init`: loss assumed for clients that have not trained yet.
   - `privacy_noise_scale`, `system_variance`, `stale_prob`: robustness experiments (0 disables them).
+- `fedmeanstd`: FedMeanStd filtering (see `configs/fedmeanstd.yaml`). Clients whose model is not filtered are averaged with FedAvg; the per-round kept / filtered clients are written to `client_filter.csv` in the run directory.
+  - `lambda`: width of the confidence interval `mean ± lambda * std` (paper: 3-6 tested on FMNIST, 5 best; reference code default 4.0). With `m` clients per round no value can be more than `sqrt(m - 1)` standard deviations from the mean, so `lambda >= sqrt(m - 1)` never filters anything (e.g. 10 clients per round: `lambda` must be below 3).
+  - `criterion`: `paper` (Algorithm 1: every parameter of the client must be within the interval), `original` (exact behaviour of the reference code, which checks the interval per layer with `np.all(..., axis=1)`) or `distance` (`||w_c - mean|| <= lambda * std` of the client distances).
+  - Note: the filter treats any large deviation as an outlier. With strongly non-IID data or `client.tiers`, clients that trained more (larger updates) are filtered more often than clients that barely moved, so the `paper` criterion can keep only a few clients per round; check `client_filter.csv`.
 
 ### System Heterogeneity (`client.tiers`)
 Optional. If `client.tiers` is set, every round each client is randomly assigned one tier (deterministic per seed / round / client), and that tier's `epochs` / `batch_size` / `lr` override the values in the `client` section. This applies to **all** strategies, so baselines and FedCSGA train under the same system heterogeneity. `tau` is the simulated time of one local update and is used by FedCSGA (`Res_sys = 1 / tau`). Example (FedCSGA paper setting, see `configs/fedcsga.yaml`):
